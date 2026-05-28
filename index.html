@@ -3,12 +3,446 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="refresh" content="0; url=%40%E9%99%AA%E4%BC%B4%E5%8A%A9%E6%89%8B/index.html" />
-  <title>正在打开陪伴助手</title>
+  <meta name="description" content="深夜数字陪伴空间，一个在夜晚工作、学习或加班时提供温暖回应的 AI 陪伴网页。" />
+  <title>深夜陪伴空间</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Hiragino Sans GB"', 'system-ui', '"Segoe UI"', '"Microsoft YaHei"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg:        #f6f6f6;
+      --surface:   #ffffff;
+      --text:      #171717;
+      --muted:     #666666;
+      --subtle:    #999999;
+      --border:    #eeeeee;
+      --border-md: #d1d5db;
+      --cell:      #f8f8f8;
+      --accent:    #191919;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Decorative gradient orbs — mirrors lollipop.top */
+    .orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 {
+      width: 480px; height: 480px;
+      top: -140px; right: -120px;
+      background: radial-gradient(circle at 40% 40%, #f9c6c9, #f5b89a);
+      opacity: .32;
+    }
+    .orb-2 {
+      width: 360px; height: 360px;
+      top: 38%; left: -100px;
+      background: radial-gradient(circle at 60% 40%, #c9bff0, #a8c8f5);
+      opacity: .28;
+    }
+    .orb-3 {
+      width: 320px; height: 320px;
+      bottom: 15%; right: 4%;
+      background: radial-gradient(circle at 50% 50%, #a8d8f5, #98e8e0);
+      opacity: .22;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 4px 20px rgba(0,0,0,.04);
+    }
+
+    /* Stat cell */
+    .stat-cell {
+      background: var(--cell);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    /* Divider */
+    .soft-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-md), transparent);
+    }
+
+    /* Mood chip hover */
+    .mood-chip {
+      transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    }
+    .mood-chip:hover {
+      border-color: var(--border-md);
+      box-shadow: 0 2px 14px rgba(0,0,0,.07);
+      transform: translateY(-1px);
+    }
+
+    /* Dark chat panel */
+    .dark-panel {
+      background: #0e0e0e;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* Ritual button */
+    .ritual-btn {
+      transition: background .12s ease, border-color .12s ease, box-shadow .12s ease;
+    }
+    .ritual-btn:hover {
+      background: var(--surface);
+      border-color: rgba(0,0,0,.14);
+      box-shadow: 0 1px 8px rgba(0,0,0,.06);
+    }
+
+    .float-in {
+      animation: floatIn .4s ease both;
+    }
+
+    .breath {
+      animation: breath 7s ease-in-out infinite;
+    }
+
+    .pulse-dot {
+      box-shadow: 0 0 0 0 rgba(25,25,25,.3);
+      animation: pulse 3s infinite;
+    }
+
+    .scroll-thin {
+      scrollbar-width: thin;
+      scrollbar-color: #d1d5db transparent;
+    }
+    .scroll-thin::-webkit-scrollbar { width: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 999px;
+    }
+
+    @keyframes pulse {
+      70%  { box-shadow: 0 0 0 8px rgba(25,25,25,0); }
+      100% { box-shadow: 0 0 0 0 rgba(25,25,25,0); }
+    }
+
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes breath {
+      0%, 100% { transform: scale(1);     opacity: .9; }
+      50%       { transform: scale(1.01); opacity: 1;  }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
 </head>
-<body>
-  <p>正在打开陪伴助手。如果页面没有自动跳转，请点击
-    <a href="%40%E9%99%AA%E4%BC%B4%E5%8A%A9%E6%89%8B/index.html">这里</a>。
-  </p>
+<body class="font-sans antialiased">
+
+  <!-- Background orbs -->
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <main class="relative z-10 mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-4 sm:px-6 lg:px-8">
+
+    <!-- Nav -->
+    <nav class="flex items-center justify-between border-b border-black/[.06] py-4">
+      <a href="#top" class="flex items-center gap-3" aria-label="返回深夜陪伴空间顶部">
+        <span class="grid h-9 w-9 place-items-center rounded-lg border border-black/[.08] bg-white shadow-sm">
+          <span class="h-2.5 w-2.5 rounded-full bg-[#191919] pulse-dot"></span>
+        </span>
+        <span>
+          <span class="block text-sm font-semibold text-[#171717]">深夜陪伴空间</span>
+          <span class="block text-xs text-[#999]">安静在线 · 陪你把这一晚过完</span>
+        </span>
+      </a>
+      <div class="hidden items-center gap-0.5 sm:flex">
+        <a class="rounded-lg px-3 py-2 text-sm text-[#666] transition hover:bg-black/[.04] hover:text-[#171717]" href="#chat">对话</a>
+        <a class="rounded-lg px-3 py-2 text-sm text-[#666] transition hover:bg-black/[.04] hover:text-[#171717]" href="#mood">状态</a>
+        <a class="rounded-lg px-3 py-2 text-sm text-[#666] transition hover:bg-black/[.04] hover:text-[#171717]" href="#record">记录</a>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <section id="top" class="grid flex-1 items-center gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_440px] lg:py-14">
+      <div class="min-w-0">
+        <!-- Status pill -->
+        <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-black/[.07] bg-white px-3.5 py-1.5 text-xs text-[#666] shadow-sm">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#191919]"></span>
+          <span id="timeTone">安静专注模式已打开</span>
+        </div>
+
+        <h1 class="max-w-3xl text-balance text-4xl font-semibold leading-[1.1] tracking-tight text-[#171717] sm:text-5xl lg:text-6xl">
+          欢迎来到深夜陪伴空间
+        </h1>
+        <p class="mt-5 max-w-2xl text-pretty text-base leading-8 text-[#666] sm:text-lg">
+          请输入你的心情和状态，我将为你提供温暖、贴心的情绪支持对话，并在沉浸式空间中陪伴你。
+        </p>
+
+        <!-- Mood chips -->
+        <div class="mt-8 grid gap-3 sm:grid-cols-3">
+          <button class="mood-chip card px-4 py-4 text-left" data-mood="疲惫" data-scene="还在处理没有结束的工作">
+            <span class="block text-sm font-semibold text-[#171717]">我有点累</span>
+            <span class="mt-1.5 block text-xs text-[#999]">放慢一点，先被接住</span>
+          </button>
+          <button class="mood-chip card px-4 py-4 text-left" data-mood="焦虑" data-scene="明天还有重要的事情">
+            <span class="block text-sm font-semibold text-[#171717]">脑子停不下</span>
+            <span class="mt-1.5 block text-xs text-[#999]">把混乱轻轻理顺</span>
+          </button>
+          <button class="mood-chip card px-4 py-4 text-left" data-mood="孤单" data-scene="一个人在安静的房间里">
+            <span class="block text-sm font-semibold text-[#171717]">想有人陪</span>
+            <span class="mt-1.5 block text-xs text-[#999]">不用解释太多也可以</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ambient aside -->
+      <aside id="mood" class="card breath p-6">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-[.2em] text-[#999]">今日空间氛围</p>
+            <h2 id="ambientTitle" class="mt-3 text-2xl font-semibold text-[#171717]">暖白微光</h2>
+          </div>
+          <div class="grid h-12 w-12 place-items-center rounded-xl border border-black/[.07] bg-[#f8f8f8]">
+            <div id="ambientCore" class="h-4 w-4 rounded-full bg-[#191919]"></div>
+          </div>
+        </div>
+        <div class="mt-6 soft-line"></div>
+        <dl class="mt-6 grid grid-cols-3 gap-2.5">
+          <div class="stat-cell">
+            <dt class="text-xs text-[#999]">情绪识别</dt>
+            <dd id="moodLabel" class="mt-2 truncate text-sm font-semibold text-[#171717]">复杂心情</dd>
+          </div>
+          <div class="stat-cell">
+            <dt class="text-xs text-[#999]">陪伴强度</dt>
+            <dd id="supportLevel" class="mt-2 text-sm font-semibold text-[#171717]">轻柔</dd>
+          </div>
+          <div class="stat-cell">
+            <dt class="text-xs text-[#999]">空间节奏</dt>
+            <dd id="spaceTempo" class="mt-2 text-sm font-semibold text-[#171717]">缓慢</dd>
+          </div>
+        </dl>
+        <p id="ambientText" class="mt-5 text-sm leading-7 text-[#666]">
+          空间会保持安静和清醒。你说出的每一小段都会被认真接住，然后慢慢理出可承受的下一步。
+        </p>
+      </aside>
+    </section>
+
+    <!-- Chat + Record -->
+    <section id="chat" class="grid gap-5 pb-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+
+      <!-- Chat module — dark section, mirrors lollipop demo area -->
+      <div class="dark-panel flex min-h-[760px] flex-col">
+        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[.06] px-5 py-4">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-[.2em] text-white/40">智能体对话模块</p>
+            <h2 class="mt-1 text-lg font-semibold text-white">今晚，由你的陪伴智能体在这里回应</h2>
+          </div>
+          <a
+            class="rounded-lg border border-white/[.12] bg-white/[.06] px-3 py-2 text-xs text-white/60 transition hover:border-white/25 hover:text-white"
+            href="https://udify.app/chatbot/Vysy9Wrg8zss0w9a"
+            target="_blank"
+            rel="noopener noreferrer">
+            独立打开
+          </a>
+        </header>
+        <div class="flex flex-1 flex-col">
+          <p class="border-b border-white/[.06] px-5 py-3 text-xs leading-6 text-white/36">
+            你可以直接在下方智能体窗口里输入昵称、心情和夜晚场景。外层空间会保持安静背景，陪你完成这段对话。
+          </p>
+          <iframe
+            title="深夜陪伴智能体"
+            src="https://udify.app/chatbot/Vysy9Wrg8zss0w9a"
+            class="min-h-[700px] flex-1"
+            style="width:100%;height:100%;min-height:700px;background:#0e0e0e;"
+            frameborder="0"
+            allow="microphone">
+          </iframe>
+        </div>
+      </div>
+
+      <!-- Right sidebar -->
+      <aside id="record" class="space-y-4">
+
+        <!-- Status card -->
+        <section class="card p-5">
+          <p class="text-xs font-medium uppercase tracking-[.2em] text-[#999]">长期陪伴记录</p>
+          <h2 class="mt-2 text-lg font-semibold text-[#171717]">今晚的小坐标</h2>
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div class="stat-cell">
+              <p class="text-xs text-[#999]">连接状态</p>
+              <p id="turnCount" class="mt-2 text-2xl font-semibold text-[#171717]">在线</p>
+            </div>
+            <div class="stat-cell">
+              <p class="text-xs text-[#999]">被照看的主题</p>
+              <p id="needType" class="mt-2 text-sm font-semibold text-[#171717]">等待出现</p>
+            </div>
+          </div>
+          <ul id="memoryList" class="mt-4 space-y-2 scroll-thin">
+            <li class="float-in rounded-lg border border-black/[.05] bg-[#f8f8f8] p-3 text-xs text-[#666]">
+              智能体已嵌入。请在左侧窗口中开始对话，外层空间会保持安静陪伴。
+            </li>
+          </ul>
+        </section>
+
+        <!-- Ritual card -->
+        <section class="card p-5">
+          <p class="text-xs font-medium uppercase tracking-[.2em] text-[#999]">情绪反馈区</p>
+          <h2 class="mt-2 text-lg font-semibold text-[#171717]">给自己一个很小的许可</h2>
+          <div class="mt-4 space-y-2.5">
+            <button
+              class="ritual-btn w-full rounded-lg border border-black/[.07] bg-[#f8f8f8] px-4 py-3 text-left text-sm text-[#666]"
+              type="button"
+              data-text="我先把肩膀放下来，今晚不和自己较劲。">
+              放下肩膀
+            </button>
+            <button
+              class="ritual-btn w-full rounded-lg border border-black/[.07] bg-[#f8f8f8] px-4 py-3 text-left text-sm text-[#666]"
+              type="button"
+              data-text="我只处理眼前的一小步，不要求自己一口气完成全部。">
+              只看一步
+            </button>
+            <button
+              class="ritual-btn w-full rounded-lg border border-black/[.07] bg-[#f8f8f8] px-4 py-3 text-left text-sm text-[#666]"
+              type="button"
+              data-text="我允许疲惫存在，也允许自己被温柔地陪一会儿。">
+              允许疲惫
+            </button>
+          </div>
+        </section>
+
+      </aside>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-black/[.06] px-4 py-6 text-center text-xs leading-6 text-[#999]">
+    <p>深夜陪伴空间仅提供情绪支持与自我整理陪伴，不替代专业心理咨询或医疗建议。</p>
+    <p class="mt-1">当痛苦强烈或有伤害自己的想法时，请立刻联系身边可信任的人或当地紧急援助服务。</p>
+  </footer>
+
+  <script>
+    const state = { turns: 0, currentMood: '等待输入' };
+
+    const moodProfiles = [
+      {
+        keys: ['焦虑','紧张','害怕','担心','慌','压力','失控','睡不着'],
+        label: '焦虑', need: '安全感', title: '冷静蓝光',
+        tempo: '放缓', support: '稳定',
+        accent: [137, 172, 216],
+        text: '空间会把节奏放慢。我们先不解决所有问题，只把最吵的一件事放到桌面上，看清它的边界。'
+      },
+      {
+        keys: ['累','疲惫','困','倦','撑不住','麻木','耗尽','加班'],
+        label: '疲惫', need: '休息许可', title: '暖白低灯',
+        tempo: '低速', support: '轻柔',
+        accent: [216, 192, 157],
+        text: '空间会把光线调暖一点。你已经撑了很久，现在可以先从紧绷里退半步，不必马上证明什么。'
+      },
+      {
+        keys: ['孤独','孤单','没人','一个人','空','想哭','委屈'],
+        label: '孤单', need: '被看见', title: '近距离微光',
+        tempo: '贴近', support: '陪伴',
+        accent: [198, 167, 222],
+        text: '空间会靠近一点。你不需要把感受解释得很合理，此刻被看见本身就很重要。'
+      },
+      {
+        keys: ['难过','低落','崩溃','沮丧','失败','自责','没用'],
+        label: '低落', need: '自我接纳', title: '柔和月影',
+        tempo: '安静', support: '托住',
+        accent: [171, 191, 184],
+        text: '空间会减少噪声。你可以暂时不用评价自己，我们先照顾那个很难受的部分。'
+      }
+    ];
+
+    const fallbackProfile = {
+      label: '复杂心情', need: '温柔梳理', title: '暖白微光',
+      tempo: '缓慢', support: '轻柔',
+      accent: [216, 192, 157],
+      text: '空间会保持安静和清醒。你说出的每一小段都会被认真接住，然后慢慢理出可承受的下一步。'
+    };
+
+    const memoryList = document.getElementById('memoryList');
+    const turnCount  = document.getElementById('turnCount');
+    const needType   = document.getElementById('needType');
+
+    function detectMood(text) {
+      const n = text.trim();
+      return moodProfiles.find(p => p.keys.some(k => n.includes(k))) || fallbackProfile;
+    }
+
+    function setTheme(profile) {
+      document.getElementById('ambientTitle').textContent  = profile.title;
+      document.getElementById('moodLabel').textContent     = profile.label;
+      document.getElementById('supportLevel').textContent  = profile.support;
+      document.getElementById('spaceTempo').textContent    = profile.tempo;
+      document.getElementById('ambientText').textContent   = profile.text;
+      document.getElementById('ambientCore').style.backgroundColor = `rgb(${profile.accent.join(',')})`;
+      needType.textContent = profile.need;
+      state.currentMood = profile.label;
+    }
+
+    function updateRecord(profile, label) {
+      state.turns += 1;
+      if (state.turns === 1) memoryList.innerHTML = '';
+      const li = document.createElement('li');
+      li.className = 'float-in rounded-lg border border-black/[.05] bg-[#f8f8f8] p-3 text-xs text-[#666]';
+      li.textContent = `${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })} · ${label} · ${profile.label} · ${profile.need}`;
+      memoryList.prepend(li);
+      turnCount.textContent = '在线';
+    }
+
+    document.querySelectorAll('.mood-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const profile = detectMood(`${btn.dataset.mood} ${btn.dataset.scene}`);
+        setTheme(profile);
+        updateRecord(profile, btn.dataset.scene);
+      });
+    });
+
+    document.querySelectorAll('.ritual-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const profile = detectMood(btn.dataset.text);
+        setTheme(profile);
+        updateRecord(profile, btn.textContent.trim());
+        document.getElementById('chat').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    function setTimeTone() {
+      const h = new Date().getHours();
+      document.getElementById('timeTone').textContent =
+        h >= 23 || h < 5  ? '深夜陪伴模式已打开' :
+        h >= 18            ? '夜间整理模式已打开' :
+                             '安静专注模式已打开';
+    }
+
+    setTheme(fallbackProfile);
+    setTimeTone();
+  </script>
 </body>
 </html>
